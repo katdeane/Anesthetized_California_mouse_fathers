@@ -88,42 +88,15 @@ for iLay = 1:length(layers)
         errorbar([mean(g1meanslownorm) mean(g2meanslownorm)],...
             [g1errorlow g2errorlow],'LineStyle','none')
         ylim([0 2])
-        
-        % % now actually get the stats needed:
-        % [ITPCstat.P(cnt),ITPCstat.df(cnt),ITPCstat.CD(cnt),ITPCstat.mean1(cnt),...
-        %     ITPCstat.sd1(cnt),ITPCstat.mean2(cnt),ITPCstat.sd2(cnt)] = ...
-        %     myttest2(grp1meansh,grp2meansh,1,'both');
-        % ITPCstat.Layer(cnt)     = layers{iLay};
-        % ITPCstat.Osc(cnt)       = bands{iOsc};
-        % ITPCstat.Comp(cnt)      = 'HighAmp';
-        % cnt = cnt + 1;
-        % 
-        % [ITPCstat.P(cnt),ITPCstat.df(cnt),ITPCstat.CD(cnt),ITPCstat.mean1(cnt),...
-        %     ITPCstat.sd1(cnt),ITPCstat.mean2(cnt),ITPCstat.sd2(cnt)] = ...
-        %     myttest2(grp1meansl,grp2meansl,1,'both');
-        % ITPCstat.Layer(cnt)     = layers{iLay};
-        % ITPCstat.Osc(cnt)       = bands{iOsc};
-        % ITPCstat.Comp(cnt)      = 'LowAmp';
-        % cnt = cnt + 1;
-        % 
-        % [ITPCstat.P(cnt),ITPCstat.df(cnt),ITPCstat.CD(cnt),ITPCstat.mean1(cnt),...
-        %     ITPCstat.sd1(cnt),ITPCstat.mean2(cnt),ITPCstat.sd2(cnt)] = ...
-        %     myttest2(g2meanslownorm,g2meanshighnorm,1,'both');
-        % ITPCstat.Layer(cnt)     = layers{iLay};
-        % ITPCstat.Osc(cnt)       = bands{iOsc};
-        % ITPCstat.Comp(cnt)      = 'HighLowParents';
-        % cnt = cnt + 1;
-
+    
         % save normalized data tables for R
         cd(homedir); cd output; cd DataforStatsPMPVMP;
         if iOsc == 1
             Lay1T = [Grp1h; Grp1l];
-            Lay1T(:,[5 6 7 8 9]) = [];
             Lay1T.("volume") = [repmat("High",6,1); repmat("Low",6,1)];
             Lay1T.([bands{iOsc} '_norm']) = [g1meanshighnorm; g1meanslownorm];
 
             Lay2T = [Grp2h; Grp2l];
-            Lay2T(:,[5 6 7 8 9]) = [];
             Lay2T.("volume") = [repmat("High",8,1); repmat("Low",8,1)];
             Lay2T.([bands{iOsc} '_norm']) = [g2meanshighnorm; g2meanslownorm];
         else
@@ -159,7 +132,5 @@ for iLay = 1:length(layers)
     exportgraphics(h,['VMPvPMP_NoiseBurst_L' layers{iLay} '_HighLowstats_Norm.pdf'])
     close(h)
 end % layers
-
-writetable(ITPCstat,['VMPvPMP_NoiseBurst_L' layers{iLay} '_HighLowstats_Norm.csv']);
 
 cd(homedir)

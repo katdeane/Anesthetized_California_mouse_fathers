@@ -241,4 +241,5 @@ if exist('AvrecCSDAll','var')
     end
     writetable(PeakData,[Group '_' Condition '_AVRECPeak.csv'])
 end
+addpath(genpath(homedir));
 cd(homedir)

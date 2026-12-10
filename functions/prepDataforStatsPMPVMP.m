@@ -55,6 +55,16 @@ T = renamevars(T,'ClickFreq', 'dB');
 T = addagecolumn(T);
 writetable(T,'VMP_NoiseBurst_SingleTrialPeaks.csv');
 
+% PMP normalized
+T = readtable('PMP_NoiseBurst_HighLow.csv');
+T = addagecolumn(T);
+writetable(T,'PMP_NoiseBurst_HighLow.csv');
+
+% VMP normalized
+T = readtable('VMP_NoiseBurst_HighLow.csv');
+T = addagecolumn(T);
+writetable(T,'VMP_NoiseBurst_HighLow.csv');
+
 % Pupcall - just rename to OrderofCall and remove ClickFreq column
 % PMP
 T = readtable('PMP_PupCall30_AVRECPeak.csv');
@@ -69,6 +79,46 @@ T = removevars(T,{'ClickFreq'});
 T = renamevars(T,'OrderofClick', 'OrderofCall');
 T = addagecolumn(T);
 writetable(T,'VMP_PupCall_SingleTrialPeaks.csv');
+
+% PMP normalized
+T = readtable('PMP_PupCall_HighLow.csv');
+toDelete = T.NormPeakAmp == 0;
+T(toDelete,:) = [];
+T = addagecolumn(T);
+writetable(T,'PMP_PupCall_HighLow.csv');
+
+% VMP normalized
+T = readtable('VMP_PupCall_HighLow.csv');
+T = addagecolumn(T);
+writetable(T,'VMP_PupCall_HighLow.csv');
+
+%% ITPC
+
+% Noise Burst
+% PMP normalized
+T = readtable('PMP_ITPC_NoiseBurst_HighLow.csv');
+T = removevars(T,{'Order_Presentation'});
+T = renamevars(T,'Subject', 'Animal');
+T = addagecolumn(T);
+writetable(T,'PMP_ITPC_NoiseBurst_HighLow.csv');
+
+% VMP normalized
+T = readtable('VMP_ITPC_NoiseBurst_HighLow.csv');
+T = removevars(T,{'Order_Presentation'});
+T = renamevars(T,'Subject', 'Animal');
+T = addagecolumn(T);
+writetable(T,'VMP_ITPC_NoiseBurst_HighLow.csv');
+
+% Pup Call
+% PMP normalized
+T = readtable('PMP_ITPC_PupCall_HighLow_bysub.csv');
+T = addagecolumn(T);
+writetable(T,'PMP_ITPC_PupCall_HighLow_bysub.csv');
+
+% VMP normalized
+T = readtable('VMP_ITPC_PupCall_HighLow_bysub.csv');
+T = addagecolumn(T);
+writetable(T,'VMP_ITPC_PupCall_HighLow_bysub.csv');
 
 %% FFT
 

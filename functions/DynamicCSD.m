@@ -63,11 +63,7 @@ for iGro = 1:length(Groups)
                     
                     % pull out the actual LFP and stimulus data, a
                     % continuous file of the channels in recording
-                    if matches(file,'PMP09_05_LFP')
-                        [StimIn, DataIn] = FileReaderLFPresamp(file,str2num(channels{iA}),type);
-                    else
-                        [StimIn, DataIn] = FileReaderLFP(file,str2num(channels{iA}),type);
-                    end
+                    [StimIn, DataIn] = FileReaderLFP(file,str2num(channels{iA}),type);
 
                     % The next part depends on the stimulus; pull the
                     % relevant variables

@@ -119,69 +119,14 @@ Key statistical ideas in this analysis ---
 
 # Get Data 
 
-
 ```{r}
-dir(here("Round 1/PCal Datasets/"), recursive=TRUE)
-
-dir(here("Round 1/PCal Datasets/PeakData/"))
-```
-
-Start with the pup calls (vocalizations).
-
-```{r}
-
-## Read the two files
-pcal1_PMP_peak_pc <-  read_csv(here("Round 1/PCal Datasets/PeakData/PMP_PupCall_SingleTrialPeaks.csv"))
-pcal2_PMP_peak_pc <-  read_csv(here("Round 2/DataForStats/PMP_PupCall_SingleTrialPeaks.csv"))
-
-## Compute mean absolute difference
-mean(abs(pcal1_PMP_peak_pc$PeakAmp - pcal2_PMP_peak_pc$PeakAmp), na.rm=TRUE)
-
-## Cmpute RMSD
-sqrt(sum((pcal1_PMP_peak_pc$PeakAmp - pcal2_PMP_peak_pc$PeakAmp)^2, na.rm=TRUE)/sum(!is.na(pcal1_PMP_peak_pc$PeakAmp)))
-
-pcal1_VMP_peak_pc <-  read_csv(here("Round 1/PCal Datasets/PeakData/VMP_PupCall_SingleTrialPeaks.csv"))
-pcal2_VMP_peak_pc <-  read_csv(here("Round 2/DataForStats/VMP_PupCall_SingleTrialPeaks.csv"))
-
-## Compute mean absolute difference
-mean(abs(pcal1_VMP_peak_pc$PeakAmp - pcal2_VMP_peak_pc$PeakAmp), na.rm=TRUE)
-
-## Cmpute RMSD
-sqrt(sum((pcal1_VMP_peak_pc$PeakAmp - pcal2_VMP_peak_pc$PeakAmp)^2, na.rm=TRUE)/sum(!is.na(pcal1_VMP_peak_pc$PeakAmp)))
-
-```
-
-
-```{r}
-pcal_PMP_peak_pc <-  read_csv(here("Round 1/PCal Datasets/PeakData/PMP_PupCall_SingleTrialPeaks.csv"))
+pcal_PMP_peak_pc <-  read_csv("D:/Anesthetized_California_mouse_fathers/output/DataforStatsPMPVMP/PMP_PupCall_SingleTrialPeaks.csv")
 glimpse(pcal_PMP_peak_pc)
 with(pcal_PMP_peak_pc, table(Animal, Layer))
 table(pcal_PMP_peak_pc$OrderofCall)
 table(pcal_PMP_peak_pc$Group)
 
-pcal_VMP_peak_pc <-  read_csv(here("Round 1/PCal Datasets/PeakData/VMP_PupCall_SingleTrialPeaks.csv"))
-glimpse(pcal_VMP_peak_pc)
-with(pcal_VMP_peak_pc, table(Animal, Layer))
-table(pcal_VMP_peak_pc$OrderofCall)
-table(pcal_VMP_peak_pc$Group)
-
-pcal1_peak_pc <- 
-  bind_rows(pcal_PMP_peak_pc, pcal_VMP_peak_pc) %>%
-  mutate(Group = factor(if_else(Group == "PMP", "Fathers", "Virgins"),
-                        levels=c("Virgins", "Fathers")),
-         Call = ordered(OrderofCall))
-
-```
-
-
-```{r}
-pcal_PMP_peak_pc <-  read_csv(here("Round 2/DataForStats/PMP_PupCall_SingleTrialPeaks.csv"))
-glimpse(pcal_PMP_peak_pc)
-with(pcal_PMP_peak_pc, table(Animal, Layer))
-table(pcal_PMP_peak_pc$OrderofCall)
-table(pcal_PMP_peak_pc$Group)
-
-pcal_VMP_peak_pc <-  read_csv(here("Round 2/DataForStats/VMP_PupCall_SingleTrialPeaks.csv"))
+pcal_VMP_peak_pc <-  read_csv("D:/Anesthetized_California_mouse_fathers/output/DataforStatsPMPVMP/VMP_PupCall_SingleTrialPeaks.csv")
 glimpse(pcal_VMP_peak_pc)
 with(pcal_VMP_peak_pc, table(Animal, Layer))
 table(pcal_VMP_peak_pc$OrderofCall)
@@ -196,49 +141,18 @@ pcal_peak_pc <- pcal2_peak_pc
 
 ```
 
-```{r}
-str(pcal1_peak_pc)
-str(pcal2_peak_pc)
-
-glimpse(pcal1_peak_pc)
-glimpse(pcal2_peak_pc)
-
-pmp01_1 <- pcal1_peak_pc %>%
-  filter(#Animal == "PMP01" &
-           Call %in% c(1, 18, 30, 44, 60)) %>%
-  group_by(Layer, Call) %>%
-  summarise(meanPeakAmp = mean(PeakAmp),
-            .groups = "drop_last")
-
-pmp01_2 <- pcal2_peak_pc %>%
-  filter(#Animal == "PMP01" &
-           Call %in% c(1, 18, 30, 44, 60)) %>%
-  group_by(Layer, Call) %>%
-  summarise(meanPeakAmp = mean(PeakAmp),
-            .groups = "drop_last")
-
-peak_means <- 
-  left_join(pmp01_1, pmp01_2, by=c("Layer", "Call"),
-            suffix=c(".r1", ".r2")) %>%
-  mutate(diff = meanPeakAmp.r1 - meanPeakAmp.r2)
-
-gt(peak_means) %>%
-  fmt_number(decimals = 4)
-```
-
-
 Now the 5 Hz clicks.
 
 ```{r}
 pcal_PMP_peak_ct <-
-  read_csv(here("Round 2/DataForStats/PMP_5HzClickTrain_SingleTrialPeaks.csv"))
+  read_csv("D:/Anesthetized_California_mouse_fathers/output/DataforStatsPMPVMP/PMP_5HzClickTrain_SingleTrialPeaks.csv")
 glimpse(pcal_PMP_peak_ct)
 with(pcal_PMP_peak_ct, table(Animal, Layer))
 table(pcal_PMP_peak_ct$OrderofClick)
 table(pcal_PMP_peak_ct$Group)
 
 pcal_VMP_peak_ct <-
-  read_csv(here("Round 2/DataForStats/VMP_5HzClickTrain_SingleTrialPeaks.csv"))
+  read_csv("D:/Anesthetized_California_mouse_fathers/output/DataforStatsPMPVMP/VMP_5HzClickTrain_SingleTrialPeaks.csv")
 glimpse(pcal_VMP_peak_ct)
 with(pcal_VMP_peak_ct, table(Animal, Layer))
 table(pcal_VMP_peak_ct$OrderofClick)
@@ -283,6 +197,7 @@ l_all_pc_peak_lmer <-
 icc(l_all_pc_peak_lmer)
 print(anova(l_all_pc_peak_lmer))
 plot(l_all_pc_peak_lmer)
+write.csv(anova(l_all_pc_peak_lmer),"D:/Anesthetized_California_mouse_fathers/output/StatsOut/peak-pc-pmp-vmp-contr-effsize-anova.csv")
 
 # summary(l_all_pc_peak_lmer)
 VarCorr(l_all_pc_peak_lmer)
@@ -306,6 +221,10 @@ avg_dat <- pcal_peak_pc %>%
 ggplot(avg_dat, aes(x=Group, y=Age)) +
   geom_boxplot(outlier.shape = NA, width=.5) +
   geom_jitter(width=.1, alpha = .5)
+
+agelist <- unique(pcal_ratio_pc[7])
+grouplist <- c(1,1,1,1,1,1,1,1,2,2,2,2,2,2)
+print(cor(grouplist,agelist))
 
 ```
 
@@ -332,28 +251,7 @@ write_csv(left_join(as_tibble(l_all_pc_peak_emm_sum$contrasts),
                  contrast = str_remove_all(contrast, '[()]')),
           by = join_by(contrast, Call, Layer),
           suffix=c(".contr", ".eff_size")),
-          here("Round 2/PCal-output/peak-pc-pmp-vmp-contr-effsize.csv"))
-
-### Average across layers
-# emmeans(l_all_pc_peak_lmer, pairwise ~ Group | Call,
-#         p.adjust="hochberg")$contrasts
-
-l_all_pc_peak_m_emm <- 
-  emmeans(l_all_pc_peak_lmer, pairwise ~ Group | Call)
-l_all_pc_peak_m_emm$contrasts
-summary(l_all_pc_peak_m_emm$contrasts, by=NULL, adjust="fdr")
-
-l_all_pc_peak_m_ef <- 
-  eff_size(l_all_pc_peak_m_emm, sigma=sigma(l_all_pc_peak_lmer),
-           edf=df.residual(l_all_pc_peak_lmer))
-l_all_pc_peak_m_ef
-
-write_csv(left_join(as_tibble(l_all_pc_peak_m_emm$contrasts),
-          mutate(as_tibble(l_all_pc_peak_m_ef),
-                 contrast = str_remove_all(contrast, '[()]')),
-          by = join_by(contrast, Call),
-          suffix=c(".contr", ".eff_size")),
-          here("Round 2/PCal-output/peak-pc-m-pmp-vmp-contr-effsize.csv"))
+          "D:/Anesthetized_California_mouse_fathers/output/StatsOut/peak-pc-pmp-vmp-contr-effsize.csv")
 
 ## AVREC
 l_all_pc_peak_avrec_lmer <-
@@ -379,7 +277,7 @@ write_csv(left_join(as_tibble(l_all_pc_peak_avrec_emm$contrasts),
                  contrast = str_remove_all(contrast, '[()]')),
           by = join_by(contrast, Call),
           suffix=c(".contr", ".eff_size")),
-          here("Round 2/PCal-output/peak-pc-avrec-pmp-vmp-contr-effsize.csv"))
+           "D:/Anesthetized_California_mouse_fathers/output/StatsOut/peak-pc-avrec-pmp-vmp-contr-effsize.csv")
 
 # l_all_ct_rest_int <- 
 #   emmeans(l_all_ct_rest_l, ~ Group:Condition | Freq:Layer,
@@ -539,7 +437,7 @@ l_all_ct_peak_lmer <-
 icc(l_all_ct_peak_lmer)
 print(anova(l_all_ct_peak_lmer))
 plot(l_all_ct_peak_lmer)
-# summary(l_all_rest)
+write.csv(anova(l_all_pc_peak_lmer),"D:/Anesthetized_California_mouse_fathers/output/StatsOut/peak-ct-pmp-vmp-contr-effsize-anova.csv")
 ```
 
 ## `Group` Differences within each `Click` and `Layer`
@@ -567,32 +465,7 @@ write_csv(left_join(as_tibble(l_all_ct_peak_emm$contrasts),
                  contrast = str_remove_all(contrast, '[()]')),
           by = join_by(contrast, Click, Layer),
           suffix=c(".contr", ".eff_size")),
-          here("Round 2/PCal-output/peak-ct-pmp-vmp-contr-effsize.csv"))
-
-
-### Average across layers
-# emmeans(l_all_ct_peak_lmer, pairwise ~ Group | Click,
-#         p.adjust="hochberg")$contrasts
-
-l_all_ct_peak_m_emm <- 
-  emmeans(l_all_ct_peak_lmer, pairwise ~ Group | Click)
-l_all_ct_peak_m_emm$contrasts
-summary(l_all_ct_peak_m_emm$contrasts, by=NULL, adjust="fdr")
-
-
-
-l_all_ct_peak_m_ef <- 
-  eff_size(l_all_ct_peak_m_emm, sigma=sigma(l_all_ct_peak_lmer),
-           edf=df.residual(l_all_ct_peak_lmer))
-l_all_ct_peak_m_ef
-
-write_csv(left_join(as_tibble(l_all_ct_peak_m_emm$contrasts),
-          mutate(as_tibble(l_all_ct_peak_m_ef),
-                 contrast = str_remove_all(contrast, '[()]')),
-          by = join_by(contrast, Click),
-          suffix=c(".contr", ".eff_size")),
-          here("Round 2/PCal-output/peak-ct-m-pmp-vmp-contr-effsize.csv"))
-
+           "D:/Anesthetized_California_mouse_fathers/output/StatsOut/peak-ct-pmp-vmp-contr-effsize.csv")
 
 # l_all_ct_rest_int <- 
 #   emmeans(l_all_ct_rest_l, ~ Group:Condition | Freq:Layer,
@@ -625,7 +498,7 @@ write_csv(left_join(as_tibble(l_all_ct_peak_avrec_emm$contrasts),
                  contrast = str_remove_all(contrast, '[()]')),
           by = join_by(contrast, Click),
           suffix=c(".contr", ".eff_size")),
-          here("Round 2/PCal-output/peak-ct-avrec-pmp-vmp-contr-effsize.csv"))
+          "D:/Anesthetized_California_mouse_fathers/output/StatsOut/peak-ct-avrec-pmp-vmp-contr-effsize.csv")
 
 ```
 
@@ -731,7 +604,7 @@ write_csv(left_join(as_tibble(l_loud_pc_peak_emm$contrasts),
                  contrast = str_remove_all(contrast, '[()]')),
           by = join_by(contrast, Call, Layer),
           suffix=c(".contr", ".eff_size")),
-          here("Round 2/PCal-output/peak-pc-loud-pmp-vmp-contr-effsize.csv"))
+           "D:/Anesthetized_California_mouse_fathers/output/StatsOut/peak-pc-loud-pmp-vmp-contr-effsize.csv")
 ```
 
 Plot layer by layer 
@@ -811,7 +684,7 @@ write_csv(left_join(as_tibble(l_quiet_pc_peak_emm$contrasts),
                  contrast = str_remove_all(contrast, '[()]')),
           by = join_by(contrast, Call, Layer),
           suffix=c(".contr", ".eff_size")),
-          here("Round 2/PCal-output/peak-pc-quiet-pmp-vmp-contr-effsize.csv"))
+           "D:/Anesthetized_California_mouse_fathers/output/StatsOut/peak-pc-quiet-pmp-vmp-contr-effsize.csv")
 ```
 
 Plot layer by layer 
@@ -908,7 +781,7 @@ write_csv(left_join(as_tibble(l_lq_pc_peak_emm$contrasts),
                  contrast = str_remove_all(contrast, '[()]')),
           by = join_by(contrast, Volume, Layer),
           suffix=c(".contr", ".eff_size")),
-          here("Round 2/PCal-output/peak-pc-lq-pmp-vmp-contr-effsize.csv"))
+           "D:/Anesthetized_California_mouse_fathers/output/StatsOut/peak-pc-lq-pmp-vmp-contr-effsize.csv")
 
 ## Averaging over Layers
 
@@ -926,7 +799,7 @@ write_csv(left_join(as_tibble(l_lq_pc_peak_m_emm$contrasts),
                  contrast = str_remove_all(contrast, '[()]')),
           by = join_by(contrast, Volume),
           suffix=c(".contr", ".eff_size")),
-          here("Round 2/PCal-output/peak-pc-m-lq-pmp-vmp-contr-effsize.csv"))
+           "D:/Anesthetized_California_mouse_fathers/output/StatsOut/peak-pc-m-lq-pmp-vmp-contr-effsize.csv")
 
 ```
 

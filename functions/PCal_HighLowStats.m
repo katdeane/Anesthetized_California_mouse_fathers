@@ -17,37 +17,24 @@ cd(homedir);
 % single trial data
 grp1sgl = readtable([Groups{1} '_Pupcall30_AVRECPeak.csv']);
 grp2sgl = readtable([Groups{2} '_Pupcall30_AVRECPeak.csv']);
-grp1avg = readtable([Groups{1} '_Pupcall30_AVG_AVRECPeak.csv']);
-grp2avg = readtable([Groups{2} '_Pupcall30_AVG_AVRECPeak.csv']);
 
 % set some stuff up
 layers = {'All','II','IV','Va','Vb','VI'};
-color11 = [15/255 63/255 111/255]; %indigo blue
-color12 = [24/255 102/255 180/255]; 
-color21 = [115/255 46/255 61/255]; % wine
-color22 = [160/255 64/255 85/255]; 
 
 for iLay = 1:length(layers)
     % pull out current layer
     sgl1lay = grp1sgl(matches(grp1sgl.Layer, layers{iLay}),:);
     sgl2lay = grp2sgl(matches(grp2sgl.Layer, layers{iLay}),:);
-    avg1lay = grp1avg(matches(grp1avg.Layer, layers{iLay}),:);
-    avg2lay = grp2avg(matches(grp2avg.Layer, layers{iLay}),:);
 
-    grp1size = length(unique(avg1lay.Animal));
+    grp1size = length(unique(grp1sgl.Animal));
     grp1name = unique(sgl1lay.Animal);
-    grp2size = length(unique(avg2lay.Animal));
+    grp2size = length(unique(grp2sgl.Animal));
     grp2name = unique(sgl2lay.Animal);
 
-    avg1stk  = nan(grp1size,60); % subject x peak
     sgl1stk  = nan(grp1size,60,50); % maximum trials is 50
-    avg2stk  = nan(grp2size,60);
-    sgl2stk  = nan(grp2size,60,50);
     % stack groups for pics
     for iSub = 1:grp1size
         % groups stacks have subjects numbered as order gone in
-        avg1stk(iSub,:) = avg1lay(matches(avg1lay.Animal,grp1name{iSub}),:).PeakAmp';
-
         % single trial needs to be sorted 
         sgl1sub = sgl1lay(matches(sgl1lay.Animal,grp1name{iSub}),:);
         for itrial = 1:length(unique(sgl1sub.trial))
@@ -58,8 +45,6 @@ for iLay = 1:length(layers)
     end
     for iSub = 1:grp2size
         % groups stacks have subjects numbered as order gone in
-        avg2stk(iSub,:) = avg2lay(matches(avg2lay.Animal,grp2name{iSub}),:).PeakAmp';
-
         % single trial needs to be sorted 
         sgl2sub = sgl2lay(matches(sgl2lay.Animal,grp2name{iSub}),:);
         for itrial = 1:length(unique(sgl2sub.trial))
@@ -72,80 +57,6 @@ for iLay = 1:length(layers)
     %% let's make a nice figure
     Peakfig = tiledlayout('flow');
     title(Peakfig,[layers{iLay} ' Channels'])
-    
-    % Average data
-    nexttile
-    plot(avg1stk','color',color12)
-    hold on
-    plot(avg2stk','color',color22)
-    plot(nanmean(avg1stk,1),'color',color11,'LineWidth',4)
-    plot(nanmean(avg2stk,1),'color',color21,'LineWidth',4)
-    xticks(sort(call_high))
-    xlabel('Calls')
-    ylabel('Peak Amplitude [mV/mm²]')
-    title('Trial-Average Peaks')
-
-    % high calls
-    xboxPA = [nanmean(avg1stk(:,call_high(1))), nanmean(avg2stk(:,call_high(1))),...
-        nanmean(avg1stk(:,call_high(2))), nanmean(avg2stk(:,call_high(2))),...
-        nanmean(avg1stk(:,call_high(3))), nanmean(avg2stk(:,call_high(3))),...
-        nanmean(avg1stk(:,call_high(4))), nanmean(avg2stk(:,call_high(4))),...
-        nanmean(avg1stk(:,call_high(5))), nanmean(avg2stk(:,call_high(5)))];
-
-    semPA = [nanstd(avg1stk(:,call_high(1)))/sqrt(grp1size), ...
-        nanstd(avg2stk(:,call_high(1)))/sqrt(grp2size), ...
-        nanstd(avg1stk(:,call_high(2)))/sqrt(grp1size), ...
-        nanstd(avg2stk(:,call_high(2)))/sqrt(grp2size), ...
-        nanstd(avg1stk(:,call_high(3)))/sqrt(grp1size), ...
-        nanstd(avg2stk(:,call_high(3)))/sqrt(grp2size), ...
-        nanstd(avg1stk(:,call_high(4)))/sqrt(grp1size), ...
-        nanstd(avg2stk(:,call_high(4)))/sqrt(grp2size), ...
-        nanstd(avg1stk(:,call_high(5)))/sqrt(grp1size), ...
-        nanstd(avg2stk(:,call_high(5)))/sqrt(grp2size)];
-
-    nexttile
-    bar(xboxPA)
-    hold on
-    errorbar(xboxPA,semPA,'LineStyle','none')
-    ylabel('Peak Amplitude [mV/mm²]')
-    xlabel('Group / Loud Calls')
-    xticklabels({[Groups{1} ' ' num2str(call_high(1))] [Groups{2} ' ' num2str(call_high(1))]...
-        [Groups{1} ' ' num2str(call_high(2))] [Groups{2} ' ' num2str(call_high(2))] ...
-        [Groups{1} ' ' num2str(call_high(3))] [Groups{2} ' ' num2str(call_high(3))] ...
-        [Groups{1} ' ' num2str(call_high(4))] [Groups{2} ' ' num2str(call_high(4))] ...
-        [Groups{1} ' ' num2str(call_high(5))] [Groups{2} ' ' num2str(call_high(5))]})
-    title('Trial-Average Peaks')
-
-    % low calls
-    xboxPA = [nanmean(avg1stk(:,call_low(1))), nanmean(avg2stk(:,call_low(1))),...
-        nanmean(avg1stk(:,call_low(2))), nanmean(avg2stk(:,call_low(2))),...
-        nanmean(avg1stk(:,call_low(3))), nanmean(avg2stk(:,call_low(3))),...
-        nanmean(avg1stk(:,call_low(4))), nanmean(avg2stk(:,call_low(4))),...
-        nanmean(avg1stk(:,call_low(5))), nanmean(avg2stk(:,call_low(5)))];
-
-    semPA = [nanstd(avg1stk(:,call_low(1)))/sqrt(grp1size), ...
-        nanstd(avg2stk(:,call_low(1)))/sqrt(grp2size), ...
-        nanstd(avg1stk(:,call_low(2)))/sqrt(grp1size), ...
-        nanstd(avg2stk(:,call_low(2)))/sqrt(grp2size), ...
-        nanstd(avg1stk(:,call_low(3)))/sqrt(grp1size), ...
-        nanstd(avg2stk(:,call_low(3)))/sqrt(grp2size), ...
-        nanstd(avg1stk(:,call_low(4)))/sqrt(grp1size), ...
-        nanstd(avg2stk(:,call_low(4)))/sqrt(grp2size), ...
-        nanstd(avg1stk(:,call_low(5)))/sqrt(grp1size), ...
-        nanstd(avg2stk(:,call_low(5)))/sqrt(grp2size)];
-
-    nexttile
-    bar(xboxPA)
-    hold on
-    errorbar(xboxPA,semPA,'LineStyle','none')
-    ylabel('Peak Amplitude [mV/mm²]')
-    xlabel('Group / Quiet Calls')
-    xticklabels({[Groups{1} ' ' num2str(call_low(1))] [Groups{2} ' ' num2str(call_low(1))]...
-        [Groups{1} ' ' num2str(call_low(2))] [Groups{2} ' ' num2str(call_low(2))] ...
-        [Groups{1} ' ' num2str(call_low(3))] [Groups{2} ' ' num2str(call_low(3))] ...
-        [Groups{1} ' ' num2str(call_low(4))] [Groups{2} ' ' num2str(call_low(4))] ...
-        [Groups{1} ' ' num2str(call_low(5))] [Groups{2} ' ' num2str(call_low(5))]})
-    title('Trial-Average Peaks')
     
     % single trial data
     nexttile 
@@ -405,8 +316,26 @@ for iLay = 1:length(layers)
     % exportgraphics(h,[Groups{1} 'v' Groups{2} '_' layers{iLay} '_PupCall_HighLow.pdf'])
     close(h)
 
+    % save non-normalized data pooled and also the quietest and loudest
+    % calls
+    sgl1h = [sgl1h_1, sgl1h_2, sgl1h_3, sgl1h_4, sgl1h_5];
+    sgl1h = nanmean(sgl1h,2);
+
+    sgl2h = [sgl2h_1, sgl2h_2, sgl2h_3, sgl2h_4, sgl2h_5];
+    sgl2h = nanmean(sgl2h,2);
+
+    sgl1l = [sgl1l_1, sgl1l_2, sgl1l_3, sgl1l_4, sgl1l_5];
+    sgl1l = nanmean(sgl1l,2);
+
+    sgl2l = [sgl2l_1, sgl2l_2, sgl2l_3, sgl2l_4, sgl2l_5];
+    sgl2l = nanmean(sgl2l,2);
+
     % save normalized data tables for R
-    cd(homedir); cd output; cd DataforStatsPMPVMP;
+    cd(homedir); cd output; 
+    if ~exist('DataforStatsPMPVMP', 'dir')
+        mkdir('DataforStatsPMPVMP');
+    end
+    cd DataforStatsPMPVMP
     
     %VMP
     grp1Lay = array2table(repmat({'VMP'},600,1),VariableNames="Group");
@@ -417,7 +346,10 @@ for iLay = 1:length(layers)
     grp1Lay.("trial")       = repmat((1:50)',12,1); % trials were stacked above, 1:50 per subject, split for calls
     grp1Lay.("volume")      = [repmat({'Low'},300,1); repmat({'High'},300,1)];
     grp1Lay.("NormPeakAmp") = [sgl1lr; sgl1hr];
+    grp1Lay.("PoolPeakAmp") = [sgl1l; sgl1h];
+    grp1Lay.("PeakAmp")     = [sgl1l_1; sgl1h_1];
     
+    %PMP
     grp2Lay = array2table(repmat({'PMP'},800,1),VariableNames="Group");
     anicol  = [repmat({'PMP01'},50,1); repmat({'PMP02'},50,1); repmat({'PMP03'},50,1);...
         repmat({'PMP04'},50,1); repmat({'PMP06'},50,1); repmat({'PMP07'},50,1);...
@@ -427,6 +359,8 @@ for iLay = 1:length(layers)
     grp2Lay.("trial")       = repmat((1:50)',16,1); % trials were stacked above, 1:50 per subject, split for calls
     grp2Lay.("volume")      = [repmat({'Low'},400,1); repmat({'High'},400,1)];
     grp2Lay.("NormPeakAmp") = [sgl2lr; sgl2hr];
+    grp2Lay.("PoolPeakAmp") = [sgl2l; sgl2h];
+    grp2Lay.("PeakAmp")     = [sgl2l_1; sgl2h_1];
 
     if iLay == 1
         grp1T = grp1Lay;

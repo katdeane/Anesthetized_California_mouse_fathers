@@ -138,3 +138,5 @@ savename = [params.groups{1} 'v' params.groups{2} '_' Condition '_AB_FFT.mat'];
 save(savename,'fftStructAB')
 savename = [params.groups{1} 'v' params.groups{2} '_' Condition '_RE_FFT.mat'];
 save(savename,'fftStructRE')
+
+addpath(genpath(homedir));

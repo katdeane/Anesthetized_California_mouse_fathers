@@ -17,11 +17,13 @@ signalStruct = reader.getAllegoXDatAllSigs(file, timerange);
 
 % stimulus-in channel: 
 stimIn = signalStruct.signals(33,:); % microvolts
+stimIn = double(stimIn);
 
 % data channels:
 if exist('channels','var')
     % take the channels input variable
     data = signalStruct.signals(channels,:);
+    data = double(data);
 else % or
     % allow the user to change how many channels are analyzed
     prompt   = {'First Chan:','Last Chan:'};
@@ -36,18 +38,18 @@ end
 stimIn = resample(stimIn,194800,194300);
 data = resample(data,194800,194300,'Dimension',2);
 
-tiledlayout('flow')
-nexttile
-imagesc(data)
-% artifact correction on all awake data
-if matches(type,'Awake')
-    % thresh = 3 standard deviations
-    data = icorrectartifacts(data,3);
-end
-
-nexttile
-imagesc(data)
-close
+% tiledlayout('flow')
+% nexttile
+% imagesc(data)
+% % artifact correction on all awake data
+% if matches(type,'Awake')
+%     % thresh = 3 standard deviations
+%     data = icorrectartifacts(data,3);
+% end
+% 
+% nexttile
+% imagesc(data)
+% close
 
 
 

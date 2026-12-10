@@ -5,6 +5,8 @@ clear; clc;
 % set working directory; change for your station
 if exist('E:\Anesthetized_California_mouse_fathers','dir')
     cd('E:\Anesthetized_California_mouse_fathers'); 
+elseif exist('D:\Anesthetized_California_mouse_fathers','dir')
+    cd('D:\Anesthetized_California_mouse_fathers'); 
 else
     error('add your local repository as shown above')
 end
@@ -14,8 +16,8 @@ set(0, 'DefaultFigureRenderer', 'painters');
 
 % set consistently needed variables
 Groups = {'VMP' 'PMP'}; % 'PMP' 'VMP' virgin male pupcall & parent male pupcall
-Condition = {'NoiseBurst' 'Pupcall30'};
-% Condition = {'NoiseBurst' 'Spontaneous' 'Pupcall30' 'PostNoiseBurst' 'ClickTrain' 'gapASSR' 'Chirp'};
+% Condition = {'NoiseBurst' 'Pupcall30'};
+Condition = {'NoiseBurst' 'Spontaneous' 'Pupcall30' 'PostNoiseBurst' 'ClickTrain'};
 cbar = [-0.3 0.3]; % species specific based on experience, color axis
 
 %% Data generation per subject ⊂◉‿◉つ
@@ -68,6 +70,7 @@ end
 
 % to do: some stackedgroup concatonation not working (spont and gapASSR 6
 % ms)
+Condition = {'NoiseBurst' 'Pupcall30'};
 disp('Producing group-averaged traces for each group')
 for iGro = 1:length(Groups)
     for iST = 1:length(Condition)
@@ -78,23 +81,6 @@ for iGro = 1:length(Groups)
     end
 end
 
-%% Peak Stats
-
-% PCal_NoiseBurstStats(homedir,Groups,20)
-% PCal_NoiseBurstStats(homedir,Groups,50)
-% PCal_NoiseBurstStats(homedir,Groups,70)
-PCal_NB_HighLowStats(homedir,Groups,20,50)
-
-
-% PCal_ClickTrainStats5(homedir,Groups)
-% PCal_ClickTrainStats40(homedir,Groups)
-
-% PCal_PupcallStats(homedir,Groups,[1,18,30,44,60]) % was [1,4,9,13,18]
-PCal_HighLowStats(homedir,Groups,[18,48,45,49,53],[7,30,16,31,57]) % determined by findPupCallRMS.m
-
-% PCal_PupcallStats_Latency(homedir,Groups,[1,18,30,44,60])
-
-
 %% CWT analysis 
 
 % Output:   Runs CWT analysis using the Wavelet toolbox. 
@@ -104,7 +90,7 @@ params.voicesPerOctave = 8;
 params.timeBandWidth = 54;
 params.layers = {'II','IV','Va','Vb','VI'}; 
 params.groups = {'VMP','PMP'}; % for permutation test
-params.condList = {'NoiseBurst','Pupcall'}; % careful, this variable is edited continuously
+params.condList = {'NoiseBurst','Pupcall','Spontaneous'}; % careful, this variable is edited continuously
 
 % run permutation clustermass analysis
 yespermute = 0; % 0 just observed pics, 1 observed pics and perumation test
@@ -127,14 +113,8 @@ delete(gcp('nocreate')) % end this par session
 
 % get the ITPC mean across time
 igetITPCmeanPCal(homedir,{'VMP' 'PMP'},'Phase')
-% now plot and test it 
-ITPCmeanfigsPCal(homedir)
-% data out for stats
-PCal_Pupcall_HighLowStatsITPC(homedir,[18,48,45,49,53],[7,30,16,31,57])
-PCal_NoiseBurst_HighLowStatsITPC(homedir,'20','50')
-
-% correlate gap ASSR results with loud and quiet calls and noise
-% gapASSRcorr_ITPCmean(homedir,Groups,[18,48,45,49,53],[7,30,16,31,57])
+% now plot 
+% ITPCmeanfigsPCal(homedir)
 
 %% Fast fourier transform of the spontaneous data 
 runFftCsd(homedir,params,'Pupcall')
@@ -143,16 +123,13 @@ runFftCsd(homedir,params,'Pupcall')
 runFftCsd(homedir,params,'Spontaneous')
 % plotFFT(homedir,params,'Spontaneous','AB')
 
-runFftCsd(homedir,params,'ClickTrain')
-runFftCsd(homedir,params,'NoiseBurst')
+% runFftCsd(homedir,params,'ClickTrain')
+% runFftCsd(homedir,params,'NoiseBurst')
 
 plotFFT_PCal(homedir,params,'AB','Pupcall') % spont compared to pupcalls
-plotFFT_PCal(homedir,params,'AB','ClickTrain') % spont compared to clicks (CURRENTLY 5 HZ)
-plotFFT_PCal(homedir,params,'AB','NoiseBurst') % spont compared to noisebursts
+% plotFFT_PCal(homedir,params,'AB','ClickTrain') % spont compared to clicks (CURRENTLY 5 HZ)
+% plotFFT_PCal(homedir,params,'AB','NoiseBurst') % spont compared to noisebursts
 % plotFFT_PCal(homedir,params,'RE')
-
-%% Correlate age with FFT data
-agecorr_FFT(homedir,Groups,'Spontaneous','AB')
 
 %% Subject specific pup call visualization
 subject = 'PMP09';
@@ -163,13 +140,13 @@ PupcallCWT(homedir,subject,params) % having run runCwtCsd
 
 %% Average group pup call visualization
 
-% GroupPupcallCSD(homedir,'VMP',cbar,'Anesthetized') % having run DynamicCSD
+GroupPupcallCSD(homedir,'VMP',cbar,'Anesthetized') % having run DynamicCSD
 GroupPupcallTraces(homedir,'VMP','Anesthetized',[1, 18, 30, 44, 60]) % having run Avrec_Layers
-% GroupPupcallCWT(homedir,'VMP',params) % having run runCwtCsd
+GroupPupcallCWT(homedir,'VMP',params) % having run runCwtCsd
 
-% GroupPupcallCSD(homedir,'PMP',cbar,'Anesthetized') % having run DynamicCSD
+GroupPupcallCSD(homedir,'PMP',cbar,'Anesthetized') % having run DynamicCSD
 GroupPupcallTraces(homedir,'PMP','Anesthetized',[1, 18, 30, 44, 60]) % having run Avrec_Layers
-% GroupPupcallCWT(homedir,'PMP',params) % having run runCwtCsd
+GroupPupcallCWT(homedir,'PMP',params) % having run runCwtCsd
 
 cutPupcallFig(homedir,[1, 18, 30, 44, 60], [1 5 10])
 cutPupcall(homedir,[1, 18, 30, 44, 60])
@@ -177,5 +154,20 @@ cutPupcall(homedir,[1, 18, 30, 44, 60])
 cutPupcallFig(homedir,[18,48,45,49,53,7,30,16,31,57],[])
 
 %% Prep statistics for R
-
+% Need to add the data output from FFT, it's not in this pipeline!
+PCal_NB_HighLowStats(homedir,Groups,20,50)
+PCal_HighLowStats(homedir,Groups,[18,48,45,49,53],[7,30,16,31,57]) % determined by findPupCallRMS.m
+PCal_Pupcall_HighLowStatsITPC_bysub(homedir,[18,48,45,49,53],[7,30,16,31,57])
+PCal_NoiseBurst_HighLowStatsITPC(homedir,'20','50')
 prepDataforStatsPMPVMP(homedir)
+
+% IN R
+% run the following
+% for figure 2: Peak-analysis.R (also gives corr and supp fig 1)
+% for figure 3: PeakVoc_Volume_Pool.R  &  PeakNoiseVolume.R
+% for figure 4: PeakVoc_Volume_Pool.R
+% for figure 5: PeakNoise_Volume_Pool.R
+% for figure 6: FFT_Spont.R
+
+% note: figure 1's stats run in SPSS from excel files, no matlab or R
+% involvement

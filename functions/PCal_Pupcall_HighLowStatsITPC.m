@@ -115,47 +115,26 @@ for iLay = 1:length(layers)
         errorbar([converge_g1meanslow converge_g2meanslow],...
             [converge_g1errorlow converge_g2errorlow],'LineStyle','none')
         ylim([0 1])
-        
-        % % now actually get the stats needed:
-        % [ITPCstat.P(cnt),ITPCstat.df(cnt),ITPCstat.CD(cnt),ITPCstat.mean1(cnt),...
-        %     ITPCstat.sd1(cnt),ITPCstat.mean2(cnt),ITPCstat.sd2(cnt)] = ...
-        %     myttest2(g1meanshigh',g2meanshigh',1,'both');
-        % ITPCstat.Layer(cnt)     = layers{iLay};
-        % ITPCstat.Osc(cnt)       = bands{iOsc};
-        % ITPCstat.Comp(cnt)      = 'HighAmp';
-        % cnt = cnt + 1;
-        % 
-        % [ITPCstat.P(cnt),ITPCstat.df(cnt),ITPCstat.CD(cnt),ITPCstat.mean1(cnt),...
-        %     ITPCstat.sd1(cnt),ITPCstat.mean2(cnt),ITPCstat.sd2(cnt)] = ...
-        %     myttest2(g1meanslow',g2meanslow',1,'both');
-        % ITPCstat.Layer(cnt)     = layers{iLay};
-        % ITPCstat.Osc(cnt)       = bands{iOsc};
-        % ITPCstat.Comp(cnt)      = 'LowAmp';
-        % cnt = cnt + 1;
-        % 
-        % [ITPCstat.P(cnt),ITPCstat.df(cnt),ITPCstat.CD(cnt),ITPCstat.mean1(cnt),...
-        %     ITPCstat.sd1(cnt),ITPCstat.mean2(cnt),ITPCstat.sd2(cnt)] = ...
-        %     myttest2(g2meanslow',g2meanshigh',1,'both');
-        % ITPCstat.Layer(cnt)     = layers{iLay};
-        % ITPCstat.Osc(cnt)       = bands{iOsc};
-        % ITPCstat.Comp(cnt)      = 'HighLowParents';
-        % cnt = cnt + 1;
-
+       
         % save normalized data tables for R
         cd(homedir); cd output; cd DataforStatsPMPVMP;
         if iOsc == 1
-            Lay1T = [Grp1h; Grp1l];
-            Lay1T(:,[5 6 7 8 9]) = [];
-            Lay1T.("volume") = [repmat("High",6,1); repmat("Low",6,1)];
-            Lay1T.([bands{iOsc} '_norm']) = [g1meanshighnorm; g1meanslownorm];
+            Lay1T = array2table(repmat({'VMP'},10,1),VariableNames="Group");
+            Lay1T.("Animal")      = {'VMP02'; 'VMP03'; 'VMP04'; 'VMP05'; 'VMP06'; ...
+                'VMP02'; 'VMP03'; 'VMP04'; 'VMP05'; 'VMP06'};
+            Lay1T.("Layer")       = repmat(layers(iLay),10,1);
+            Lay1T.("volume")      = [repmat("High",5,1); repmat("Low",5,1)];
+            Lay1T.([bands{iOsc} '_norm']) = [g1meanshighnorm'; g1meanslownorm'];
 
-            Lay2T = [Grp2h; Grp2l];
-            Lay2T(:,[5 6 7 8 9]) = [];
-            Lay2T.("volume") = [repmat("High",8,1); repmat("Low",8,1)];
-            Lay2T.([bands{iOsc} '_norm']) = [g2meanshighnorm; g2meanslownorm];
+            Lay2T = array2table(repmat({'PMP'},10,1),VariableNames="Group");
+            Lay2T.("Animal")      = {'PMP01'; 'PMP02'; 'PMP03'; 'PMP04'; 'PMP06'; ...
+                'PMP01'; 'PMP02'; 'PMP03'; 'PMP04'; 'PMP06'};
+            Lay2T.("Layer")       = repmat(layers(iLay),10,1);
+            Lay2T.("volume")      = [repmat("High",5,1); repmat("Low",5,1)];
+            Lay2T.([bands{iOsc} '_norm']) = [g2meanshighnorm'; g2meanslownorm'];
         else
-            Lay1T.([bands{iOsc} '_norm']) = [g1meanshighnorm; g1meanslownorm];
-            Lay2T.([bands{iOsc} '_norm']) = [g2meanshighnorm; g2meanslownorm];
+            Lay1T.([bands{iOsc} '_norm']) = [g1meanshighnorm'; g1meanslownorm'];
+            Lay2T.([bands{iOsc} '_norm']) = [g2meanshighnorm'; g2meanslownorm'];
         end
 
         if iOsc == 5
@@ -166,8 +145,8 @@ for iLay = 1:length(layers)
                 grp1T = [grp1T; Lay1T];
                 grp2T = [grp2T; Lay2T];
                 if iLay == 5
-                    writetable(grp1T,'VMP_ITPC_NoiseBurst_HighLow.csv');
-                    writetable(grp2T,'PMP_ITPC_NoiseBurst_HighLow.csv');
+                    writetable(grp1T,'VMP_ITPC_PupCall_HighLow.csv');
+                    writetable(grp2T,'PMP_ITPC_PupCall_HighLow.csv');
                 end
             end
         end
@@ -183,7 +162,5 @@ for iLay = 1:length(layers)
     exportgraphics(h,['VMPvPMP_Pupcall_L' layers{iLay} '_HighLowstats.pdf'])
     close(h)
 end % layers
-
-writetable(ITPCstat,['VMPvPMP_Pupcall_L' layers{iLay} '_HighLowstats.csv']);
 
 cd(homedir)

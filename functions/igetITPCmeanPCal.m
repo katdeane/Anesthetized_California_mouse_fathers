@@ -21,7 +21,7 @@ end
 
 Condition = {'Pupcall_1' 'NoiseBurst_20' 'NoiseBurst_50'}; 
 %'gapASSR_2' 'gapASSR_4' 'gapASSR_6' 'gapASSR_8' 'ClickTrain_5' 'gapASSR_10' 'NoiseBurst_70'
-for iCond = 2:length(Condition)
+for iCond = 1:length(Condition)
 
     if matches(Condition{iCond},'Pupcall_1')
         load('PupTimes.mat','PupTimes')
